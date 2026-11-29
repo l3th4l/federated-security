@@ -65,7 +65,12 @@ def rand_init(num_samples, input_shape, epochs, batch_size, device, mode="noise"
 
     return dummy_batches
 
-def attack(model_server, model_client, learning_rate, batch_size_client, labels, epoch, init_mode="noise", dataset=None, input_shape=(3, 32, 32)):
+def attack(model_server, model_client, learning_rate, batch_size_client, labels, epoch, init_mode="noise", dataset=None, input_shape=(3, 32, 32),
+           max_iter=100):
+
+    device = next(model_server.parameters()).device
+    labels = torch.as_tensor(labels, dtype=torch.long, device=device)
+
     # Original server parameters
     params_server = {
         name: param.detach().clone()
@@ -104,8 +109,8 @@ def attack(model_server, model_client, learning_rate, batch_size_client, labels,
     # TODO Add convergence criterion
     #converged = False
     #get sim features, sim labels
-    
-    max_iter = 1000
+
+    loss_history = []
 
     #while not converged:
     for i in range(max_iter):
@@ -131,10 +136,14 @@ def attack(model_server, model_client, learning_rate, batch_size_client, labels,
 
         # Backpropagate into dummy inputs
         loss.backward()
-
         optimizer.step()
 
-    return dummy_batches
+        loss_history.append(loss.item())
+
+        if i % 10 == 0:
+            print(f"Iteration {i}: loss = {loss_sim.item():.6f}")
+
+    return dummy_batches, loss_history
 
 def sim_update(dummy_batches, label_batches, model_server, learning_rate, epoch):
 

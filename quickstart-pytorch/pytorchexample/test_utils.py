@@ -145,7 +145,7 @@ def test_reconstruction(
         labels=labels,
         epoch=epochs,
         input_shape=input_shape,
-        max_iterations=100,
+        max_iter=100,
         reconstruction_lr=0.1,
     )
 

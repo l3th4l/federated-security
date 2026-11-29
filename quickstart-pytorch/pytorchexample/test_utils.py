@@ -146,7 +146,6 @@ def test_reconstruction(
         epoch=epochs,
         input_shape=input_shape,
         max_iter=100,
-        reconstruction_lr=0.1,
     )
 
     initial_loss = loss_history[0]

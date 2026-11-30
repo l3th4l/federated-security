@@ -58,7 +58,7 @@ def load_data(partition_id: int, num_partitions: int, batch_size: int):
     # Construct dataloaders
     partition_train_test = partition_train_test.with_transform(apply_transforms)
     trainloader = DataLoader(
-        partition_train_test["train"], batch_size=batch_size, shuffle=True
+        partition_train_test["train"], batch_size=batch_size, shuffle=False
     )
     testloader = DataLoader(partition_train_test["test"], batch_size=batch_size)
     return trainloader, testloader

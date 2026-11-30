@@ -1,4 +1,4 @@
-datasets==5.2.0
+datasets
 flwr==1.44.0
 flwr_datasets==0.6.1
 torch==2.15.0

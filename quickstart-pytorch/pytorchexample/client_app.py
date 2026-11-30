@@ -27,7 +27,7 @@ def train(msg: Message, context: Context):
     num_partitions = context.node_config["num-partitions"]
     batch_size = context.run_config["batch-size"]
     # TODO relax to shuffle=True later 
-    trainloader, _ = load_data(partition_id, num_partitions, batch_size, shuffle=False)
+    trainloader, _ = load_data(partition_id, num_partitions, batch_size)
 
     # extract labels : important for the attack 
     dataset = trainloader.dataset

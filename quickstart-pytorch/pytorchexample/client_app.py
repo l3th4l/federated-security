@@ -26,7 +26,23 @@ def train(msg: Message, context: Context):
     partition_id = context.node_config["partition-id"]
     num_partitions = context.node_config["num-partitions"]
     batch_size = context.run_config["batch-size"]
-    trainloader, _ = load_data(partition_id, num_partitions, batch_size)
+    # TODO relax to shuffle=True later 
+    trainloader, _ = load_data(partition_id, num_partitions, batch_size, shuffle=False)
+
+    # extract labels : important for the attack 
+    dataset = trainloader.dataset
+
+    if hasattr(dataset, "tensors"):
+        labels = dataset.tensors[1]
+    elif hasattr(dataset, "targets"):
+        labels = torch.as_tensor(dataset.targets)
+    else:
+        raise AttributeError(
+            f"Cannot extract labels from dataset type {type(dataset)}"
+        )
+
+    labels = labels.cpu()
+    label_record = ArrayRecord({"labels": labels})
 
     # Call the training function
     train_loss = train_fn(
@@ -44,7 +60,7 @@ def train(msg: Message, context: Context):
         "num-examples": len(trainloader.dataset),
     }
     metric_record = MetricRecord(metrics)
-    content = RecordDict({"arrays": model_record, "metrics": metric_record})
+    content = RecordDict({"arrays": model_record, "metrics": metric_record, "labels":  label_record})
     return Message(content=content, reply_to=msg)
 
 

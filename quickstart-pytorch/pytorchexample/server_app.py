@@ -3,8 +3,8 @@
 import torch
 from flwr.app import ArrayRecord, ConfigRecord, Context, MetricRecord
 from flwr.serverapp import Grid, ServerApp
-from flwr.serverapp.strategy import FedAvg
-
+#from flwr.serverapp.strategy import FedAvg
+from pytorchexample.attack_strategy import AttackFedAvg
 from pytorchexample.task import Net, load_centralized_dataset, test
 
 # Create ServerApp
@@ -25,7 +25,15 @@ def main(grid: Grid, context: Context) -> None:
     arrays = ArrayRecord(global_model.state_dict())
 
     # Initialize FedAvg strategy
-    strategy = FedAvg(fraction_evaluate=fraction_evaluate)
+    #strategy = FedAvg(fraction_evaluate=fraction_evaluate)
+
+    strategy = AttackFedAvg(
+        fraction_train=1.0,
+        fraction_evaluate=0.0,
+        min_train_nodes=1,
+        min_available_nodes=1,
+        output_dir="attack_data",
+    )
 
     # Start strategy, run FedAvg for `num_rounds`
     result = strategy.start(

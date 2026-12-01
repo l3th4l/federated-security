@@ -1,4 +1,5 @@
 import torch
+import glob
 from pytorchexample.task import Net
 from pytorchexample.utils import attack
 
@@ -11,9 +12,20 @@ device = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
 )
 
+# Find the first matching client update file
+matching_files = sorted(
+    glob.glob("attack_data/round_1_client_*.pt")
+)
+
+if not matching_files:
+    raise FileNotFoundError("No files matching 'round_1_client_*' found in attack_data/")
+
+input_file = matching_files[0]
+print(f"Using file: {input_file}")
+
 # Load recorded client update
 data = torch.load(
-    "attack_data/round_1_client_123.pt",
+    input_file,
     map_location="cpu",
     weights_only=True
 )
@@ -42,16 +54,6 @@ dummy_batches, loss_history = attack(
 )
 
 os.makedirs("reconstructions", exist_ok=True)
-
-torch.save(
-    dummy_batches,
-    "reconstructions/round_1_client_123.pt"
-)
-
-torch.save(
-    loss_history,
-    "reconstructions/loss_1_client_123.pt"
-)
 
 ## save images 
 
@@ -82,8 +84,19 @@ def save_reconstruction_grid(dummy_batches, output_path, nrow=8):
     plt.savefig(output_path, bbox_inches="tight", pad_inches=0)
     plt.close()
 
+client_id = os.path.basename(input_file).removesuffix(".pt")
+
+torch.save(
+    dummy_batches,
+    f"reconstructions/{client_id}_reconstruction.pt"
+)
+
+torch.save(
+    loss_history,
+    f"reconstructions/{client_id}_loss.pt"
+)
 
 save_reconstruction_grid(
     dummy_batches,
-    "reconstructions/round_1_client_123_grid.png"
+    f"reconstructions/{client_id}_grid.png"
 )

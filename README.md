@@ -6,7 +6,7 @@
 **Dimitrov, Dimitar & Balunović, Mislav & Konstantinov, Nikola & Vechev, Martin. (2022). Data Leakage in Federated Averaging. 10.48550/arXiv.2206.12395.**
 
 ## Roadmap 
-- Implement the attacks listed in (issue id)
+- Implement the attacks listed in Issue [#1](https://github.com/l3th4l/federated-security/issues/1)
 - Add support for defence strategies (issue id)
 - Flower integration
 

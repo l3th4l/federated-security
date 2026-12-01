@@ -34,5 +34,8 @@ learning-rate = 0.1
 batch-size = 32
 save-model = false
 
+[tool.flwr.federations]
+default = "local-simulation"
+
 [tool.flwr.federations.local-simulation]
 options.num-supernodes = 1

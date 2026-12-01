@@ -1,4 +1,4 @@
-from .utils import *
+from utils import *
 
 class SmallCNN(nn.Module):
     def __init__(self):

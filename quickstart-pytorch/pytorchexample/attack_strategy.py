@@ -24,7 +24,15 @@ class AttackFedAvg(FedAvg):
         )
 
     def aggregate_train(self, server_round, replies):
+        
+        print(
+            f"SERVER: Received replies for round {server_round}",
+            flush=True
+        )
+        
         replies = list(replies)
+        
+        print(f"SERVER: Number of replies: {len(replies)}", flush=True)
 
         for msg in replies:
             if msg.has_error():

@@ -16,11 +16,16 @@ app = ClientApp()
 def train(msg: Message, context: Context):
     """Train the model on local data."""
 
+    start = time.time()
+    print("CLIENT: Starting training", flush=True)
+
     # Load the model and initialize it with the received weights
     model = Net()
     model.load_state_dict(msg.content["arrays"].to_torch_state_dict())
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     model.to(device)
+
+    print("CLIENT: Model loaded", flush=True)
 
     # Load the data
     partition_id = context.node_config["partition-id"]
@@ -65,6 +70,14 @@ def train(msg: Message, context: Context):
         msg.content["config"]["lr"],
         device,
     )
+
+    print(
+        f"CLIENT {partition_id}: Training finished "
+        f"in {time.time() - start:.2f}s",
+        flush=True
+    )
+
+
 
     # Construct and return reply Message
     model_record = ArrayRecord(model.state_dict())

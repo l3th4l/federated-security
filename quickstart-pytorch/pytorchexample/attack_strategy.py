@@ -41,9 +41,9 @@ class AttackFedAvg(FedAvg):
             client_state = (
                 msg.content["arrays"].to_torch_state_dict()
             )
-            labels = (
-                msg.content["labels"]
-                .to_torch_state_dict()["labels"]
+            labels = torch.tensor(
+                msg.content["labels"]["labels"],
+                dtype=torch.long            
             )
 
             node_id = msg.metadata.src_node_id

@@ -2,7 +2,7 @@
 
 import time
 import torch
-from flwr.app import ArrayRecord, Context, Message, MetricRecord, RecordDict
+from flwr.app import ArrayRecord, Context, ConfigRecord, Message, MetricRecord, RecordDict
 from flwr.clientapp import ClientApp
 
 from pytorchexample.task import Net, load_data
@@ -61,7 +61,7 @@ def train(msg: Message, context: Context):
         )
 
     labels = labels.to(dtype=torch.long).cpu()
-    label_record = ArrayRecord({"labels": labels})
+    label_record = ConfigRecord({"labels": labels.tolist()})
 
     # Call the training function
     train_loss = train_fn(

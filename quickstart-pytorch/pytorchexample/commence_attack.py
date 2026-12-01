@@ -44,7 +44,7 @@ labels = data["labels"].to(device)
 dummy_batches, loss_history = attack(
     model_server=model_server,
     model_client=model_client,
-    learning_rate=0.1,
+    learning_rate=0.01,
     batch_size_client=32,
     labels=labels,
     epoch=2,
@@ -57,15 +57,36 @@ os.makedirs("reconstructions", exist_ok=True)
 
 ## save images 
 
+print("Number of epochs:", len(dummy_batches))
+
+for epoch_idx, epoch_batches in enumerate(dummy_batches):
+    print(f"Epoch {epoch_idx}: {len(epoch_batches)} batches")
+    for batch_idx, batch in enumerate(epoch_batches):
+        print(
+            f"  Batch {batch_idx}: "
+            f"shape={batch.shape}, "
+            f"min={batch.min().item():.4f}, "
+            f"max={batch.max().item():.4f}"
+        )
+
 def save_reconstruction_grid(dummy_batches, output_path, nrow=8):
-    # Flatten epochs and batches into a single tensor
-    images = torch.cat([
+    images = [
         batch.detach().cpu()
         for epoch_batches in dummy_batches
         for batch in epoch_batches
-    ])
+        if batch.numel() > 0
+    ]
 
-    # Create image grid
+    if not images:
+        raise ValueError("No reconstructed images found in dummy_batches.")
+
+    images = torch.cat(images, dim=0)
+
+    print("Combined image tensor:", images.shape)
+
+    if images.ndim != 4 or images.shape[0] == 0:
+        raise ValueError(f"Unexpected image tensor shape: {images.shape}")
+
     grid = make_grid(
         images,
         nrow=nrow,
@@ -74,15 +95,21 @@ def save_reconstruction_grid(dummy_batches, output_path, nrow=8):
         padding=2
     )
 
-    # Convert to HWC for matplotlib
+    print("Generated grid:", grid.shape)
+
+    if grid.shape[1] == 0 or grid.shape[2] == 0:
+        raise ValueError(f"Generated an empty grid: {grid.shape}")
+
     grid = grid.permute(1, 2, 0).numpy()
 
-    # Display and save
-    plt.figure(figsize=(12, 12))
-    plt.imshow(grid)
-    plt.axis("off")
-    plt.savefig(output_path, bbox_inches="tight", pad_inches=0)
-    plt.close()
+    fig, ax = plt.subplots(figsize=(12, 12))
+    ax.imshow(grid)
+    ax.axis("off")
+
+    fig.savefig(output_path, bbox_inches="tight", pad_inches=0)
+    plt.close(fig)
+
+    print(f"Saved reconstruction grid to {output_path}")
 
 client_id = os.path.basename(input_file).removesuffix(".pt")
 

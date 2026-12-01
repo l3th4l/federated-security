@@ -50,7 +50,7 @@ dummy_batches, loss_history = attack(
     epoch=2,
     input_shape=(3, 32, 32),
     init_mode="noise",
-    max_iter=1000
+    max_iter=350
 )
 
 os.makedirs("reconstructions", exist_ok=True)

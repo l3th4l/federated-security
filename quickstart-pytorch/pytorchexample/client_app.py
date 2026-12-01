@@ -33,15 +33,28 @@ def train(msg: Message, context: Context):
     dataset = trainloader.dataset
 
     if hasattr(dataset, "tensors"):
+        # PyTorch TensorDataset
         labels = dataset.tensors[1]
     elif hasattr(dataset, "targets"):
+        # torchvision datasets
         labels = torch.as_tensor(dataset.targets)
+    elif hasattr(dataset, "column_names"):
+        # Hugging Face datasets.Dataset
+        if "label" in dataset.column_names:
+            labels = torch.as_tensor(dataset["label"])
+        elif "labels" in dataset.column_names:
+            labels = torch.as_tensor(dataset["labels"])
+        else:
+            raise AttributeError(
+                f"Could not find label column. "
+                f"Available columns: {dataset.column_names}"
+            )
     else:
         raise AttributeError(
             f"Cannot extract labels from dataset type {type(dataset)}"
         )
 
-    labels = labels.cpu()
+    labels = labels.to(dtype=torch.long).cpu()
     label_record = ArrayRecord({"labels": labels})
 
     # Call the training function

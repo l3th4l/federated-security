@@ -1,3 +1,5 @@
+"""Implementes FedAvg."""
+
 from concurrent.futures import ThreadPoolExecutor
 
 import torch
@@ -8,8 +10,7 @@ from torch.func import functional_call
 def fed_update(
     features, labels, model_server, learning_rate, epoch, batch_size, shuffle=True
 ):
-    """
-    Perform local training for one client using manual SGD updates.
+    """Perform local training for one client using manual SGD updates.
 
     Args:
         features: Client training features.
@@ -23,7 +24,6 @@ def fed_update(
     Returns:
         Dictionary containing the client's updated parameters.
     """
-
     device = next(model_server.parameters()).device
     features = features.to(device)
     labels = labels.to(device, dtype=torch.long)
@@ -41,7 +41,7 @@ def fed_update(
 
     loss_fn = nn.CrossEntropyLoss()
 
-    for e in range(epoch):
+    for _epoch in range(epoch):
         if shuffle:
             indices = torch.randperm(num_samples, device=device)
         else:
@@ -65,7 +65,7 @@ def fed_update(
             # Manual SGD update.
             params = {
                 name: (param - learning_rate * grad).detach().requires_grad_(True)
-                for (name, param), grad in zip(params.items(), gradients)
+                for (name, param), grad in zip(params.items(), gradients, strict=False)
             }
 
     # return weights
@@ -82,8 +82,7 @@ def fed_avg(
     num_clients=2,
     shuffle=True,
 ):
-    """
-    Simulate federated training with FedAvg.
+    """Simulate federated training with FedAvg.
 
     Clients are partitioned once before local training.
     Each client trains independently and concurrently.
@@ -93,7 +92,6 @@ def fed_avg(
         client_states: Individual client parameter dictionaries.
         model_server: Updated global model after FedAvg.
     """
-
     device = next(model_server.parameters()).device
 
     features = features.to(device)
@@ -139,7 +137,7 @@ def fed_avg(
 
     global_params = {}
 
-    for name, server_param in model_server.named_parameters():
+    for name, _ in model_server.named_parameters():
         aggregated_param = (
             sum(client_sizes[i] * client_states[i][name] for i in range(num_clients))
             / total_samples

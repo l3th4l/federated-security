@@ -1,3 +1,5 @@
+"""Gradient inversion attack implementation for federated learning."""
+
 import math
 
 import torch
@@ -6,8 +8,22 @@ import torch.nn.functional as F
 from torch.func import functional_call
 
 
-# Helper functions
 def cosine_distance(weight_diff, weight_diff_sim):
+    """Calculate the cosine distance between two parameter updates.
+
+    Flattens and concatenates the parameter differences before computing
+    their cosine distance.
+
+    Args:
+        weight_diff: Dictionary containing the true parameter differences.
+        weight_diff_sim: Dictionary containing the simulated parameter
+            differences.
+
+    Returns:
+        Scalar tensor representing the cosine distance. A value of 0
+        indicates identical directions, while a value of 1 indicates
+        orthogonal vectors.
+    """
     # Flatten and concatenate all parameter differences
     w_true = torch.cat([tensor.reshape(-1) for tensor in weight_diff.values()])
 
@@ -17,17 +33,37 @@ def cosine_distance(weight_diff, weight_diff_sim):
     return 1 - F.cosine_similarity(w_true, w_sim, dim=0)
 
 
-# attack
-
-
 def rand_init(
     num_samples, input_shape, epochs, batch_size, device, mode="noise", dataset=None
 ):
+    """Initialize dummy input batches for the inversion attack.
+
+    Generates independent dummy batches for each local training epoch.
+    Inputs can be initialized with random noise or sampled from a dataset.
+
+    Args:
+        num_samples: Total number of samples to reconstruct.
+        input_shape: Shape of an individual input sample, excluding the
+            batch dimension.
+        epochs: Number of local training epochs to simulate.
+        batch_size: Number of samples per dummy batch.
+        device: Device on which to create the dummy inputs.
+        mode: Initialization method. Either "noise" or "dataset".
+        dataset: Optional dataset used when mode is "dataset".
+
+    Returns:
+        Nested list of learnable dummy input batches, organized by epoch
+        and batch.
+
+    Raises:
+        ValueError: If mode is unknown or dataset is missing when
+            mode is "dataset".
+    """
     num_batches = math.ceil(num_samples / batch_size)
 
     dummy_batches = []
 
-    for epoch in range(epochs):
+    for _epoch in range(epochs):
         epoch_batches = []
 
         for batch in range(num_batches):
@@ -69,6 +105,35 @@ def attack(
     input_shape=(3, 32, 32),
     max_iter=100,
 ):
+    """Perform gradient inversion using an observed client model update.
+
+    Optimizes dummy input batches to reproduce the parameter update
+    observed between the global server model and a locally trained
+    client model.
+
+    The attack assumes that the client labels are known and that the
+    local training configuration is available.
+
+    Args:
+        model_server: Global model before client training.
+        model_client: Client model after local training.
+        learning_rate: Learning rate used during client-side training.
+        batch_size_client: Client's local training batch size.
+        labels: Known labels of the client's training samples.
+        epoch: Number of local training epochs.
+        init_mode: Initialization method for dummy inputs. Either
+            "noise" or "dataset".
+        dataset: Optional dataset used for dummy input initialization.
+        input_shape: Shape of an individual input sample.
+        max_iter: Maximum number of dummy input optimization iterations.
+
+    Returns:
+        A tuple containing:
+            - dummy_batches: Optimized dummy inputs organized by epoch
+              and batch.
+            - loss_history: List of cosine distance losses recorded
+              during optimization.
+    """
     device = next(model_server.parameters()).device
     labels = torch.as_tensor(labels, dtype=torch.long, device=device)
 
@@ -148,6 +213,29 @@ def attack(
 
 
 def sim_update(dummy_batches, label_batches, model_server, learning_rate, epoch):
+    """Simulate differentiable local SGD on dummy client data.
+
+    Starts from the server model parameters and simulates the client's
+    local training trajectory using the supplied dummy inputs and labels.
+
+    Unlike the actual client training function, this implementation
+    preserves the computation graph through successive parameter updates
+    so that the inversion attack can optimize the dummy inputs.
+
+    Args:
+        dummy_batches: Nested list of learnable dummy input batches,
+            organized by epoch and batch.
+        label_batches: Known label batches corresponding to the dummy
+            input batches.
+        model_server: Global model providing the initial parameters
+            and model architecture.
+        learning_rate: Learning rate used for simulated local SGD.
+        epoch: Number of local training epochs to simulate.
+
+    Returns:
+        Dictionary mapping parameter names to simulated client
+        parameters after local training.
+    """
     # Initial parameters (keep them as constants)
     params = {
         name: param.detach().clone().requires_grad_(True)
@@ -178,7 +266,7 @@ def sim_update(dummy_batches, label_batches, model_server, learning_rate, epoch)
             # Differentiable SGD update
             params = {
                 name: param - learning_rate * grad
-                for (name, param), grad in zip(params.items(), gradients)
+                for (name, param), grad in zip(params.items(), gradients, strict=False)
             }
 
     # return weights

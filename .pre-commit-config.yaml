@@ -11,13 +11,6 @@ repos:
       - id: check-merge-conflict
       - id: debug-statements
 
-  # Python formatting
-  - repo: https://github.com/psf/black
-    rev: 25.1.0
-    hooks:
-      - id: black
-        language_version: python3
-
   # Import sorting
   - repo: https://github.com/pycqa/isort
     rev: 6.0.1

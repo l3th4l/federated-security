@@ -1,23 +1,21 @@
-# A Security Testing suit for Federated Learning Frameworks 
+# A Security Testing suit for Federated Learning Frameworks
 
 
-## Supported Attacks 
+## Supported Attacks
 ### Gradient Leakage
 **Dimitrov, Dimitar & Balunović, Mislav & Konstantinov, Nikola & Vechev, Martin. (2022). Data Leakage in Federated Averaging. 10.48550/arXiv.2206.12395.**
 
-## Roadmap 
+## Roadmap
 - Implement the attacks listed in (issue id)
 - Add support for defence strategies (issue id)
 - Flower integration
 
-## Contribution 
+## Contribution
 
 This project is in its very early stages and contributions are wholeheartedly welcome. If you:
 
-- Want to work on an issue 
+- Want to work on an issue
 - Have feedback
-- Have new ideas for attacks or defence strategies 
+- Have new ideas for attacks or defence strategies
 
-Do get in touch via [Email](mailto:safalyaglobal@gmail.com) with the subject "Fed Sec -" followed by your issue.  
-
-
+Do get in touch via [Email](mailto:safalyaglobal@gmail.com) with the subject "Fed Sec -" followed by your issue.

@@ -24,10 +24,15 @@ def cosine_distance(weight_diff, weight_diff_sim):
         indicates identical directions, while a value of 1 indicates
         orthogonal vectors.
     """
-    # Flatten and concatenate all parameter differences
-    w_true = torch.cat([tensor.reshape(-1) for tensor in weight_diff.values()])
+    if weight_diff.keys() != weight_diff_sim.keys():
+        raise ValueError("Parameter dictionaries must contain identical keys.")
 
-    w_sim = torch.cat([tensor.reshape(-1) for tensor in weight_diff_sim.values()])
+    keys = sorted(weight_diff.keys())
+
+    # Flatten and concatenate all parameter differences
+
+    w_true = torch.cat([weight_diff[key].reshape(-1) for key in keys])
+    w_sim = torch.cat([weight_diff_sim[key].reshape(-1) for key in keys])
 
     # Cosine distance
     return 1 - F.cosine_similarity(w_true, w_sim, dim=0)

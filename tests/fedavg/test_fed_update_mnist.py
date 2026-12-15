@@ -122,7 +122,7 @@ def evaluate(model, params, features, labels):
     return loss, accuracy
 
 
-@pytest.mark.integration
+@pytest.mark.fedavg
 def test_fed_update_matches_sgd_on_mnist():
     """Compare manual SGD against PyTorch SGD on MNIST."""
     torch.manual_seed(42)

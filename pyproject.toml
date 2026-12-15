@@ -31,4 +31,8 @@ indent-style = "space"
 testpaths = ["tests"]
 markers = [
     "fedavg: tests involving multiple components",
+    "attack: tests involving attack components",
+    "optional: optional tests"
+
 ]
+pythonpath = ["."]

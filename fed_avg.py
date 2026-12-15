@@ -1,5 +1,6 @@
 """Implementes FedAvg."""
 
+import copy
 from concurrent.futures import ThreadPoolExecutor
 
 import torch
@@ -24,6 +25,7 @@ def fed_update(
     Returns:
         Dictionary containing the client's updated parameters.
     """
+    model_server = copy.deepcopy(model_server)
     device = next(model_server.parameters()).device
     features = features.to(device)
     labels = labels.to(device, dtype=torch.long)

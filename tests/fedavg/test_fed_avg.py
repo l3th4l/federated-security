@@ -80,7 +80,7 @@ def test_fed_avg_client_initialization_and_aggregation(monkeypatch):
         fed_update_spy,
     )
 
-    client_states, updated_server = fed_avg_module.fed_avg(
+    client_states, updated_server, _ = fed_avg_module.fed_avg(
         features=features,
         labels=labels,
         model_server=model_server,

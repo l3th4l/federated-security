@@ -109,6 +109,7 @@ def attack(
     dataset=None,
     input_shape=(3, 32, 32),
     max_iter=100,
+    attack_lr=0.1,
 ):
     """Perform gradient inversion using an observed client model update.
 
@@ -131,6 +132,7 @@ def attack(
         dataset: Optional dataset used for dummy input initialization.
         input_shape: Shape of an individual input sample.
         max_iter: Maximum number of dummy input optimization iterations.
+        attack_lr: Learning rate for gradient inversion loss optimizer.
 
     Returns:
         A tuple containing:
@@ -176,7 +178,7 @@ def attack(
     ]
 
     optimizer = torch.optim.Adam(
-        [x for epoch_batches in dummy_batches for x in epoch_batches], lr=0.1
+        [x for epoch_batches in dummy_batches for x in epoch_batches], lr=attack_lr
     )
 
     # TODO Add convergence criterion

@@ -152,4 +152,4 @@ def fed_avg(
         for name, param in model_server.named_parameters():
             param.copy_(global_params[name])
 
-    return client_states, model_server
+    return client_states, model_server, client_indices
